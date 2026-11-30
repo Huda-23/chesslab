@@ -35,6 +35,7 @@
       <div class="nav-menu">
         {{ nav_link('main.index', 'Inicio') }}
         {{ nav_link('play.play', 'Jugar') }}
+        {{ nav_link('duelo.lobby', 'Duelo') }}
         {{ nav_link('learn.learn', 'Aprender') }}
         {{ nav_link('premium.premium', 'PRO') }}
 
@@ -78,8 +79,21 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>ChessLab · proyecto educativo de Puesta en Producción Segura</span>
-      <span class="footer-muted">Laboratorio local · solo localhost</span>
+      <div class="footer-brand">
+        <span>ChessLab · proyecto educativo de Puesta en Producción Segura</span>
+        <span class="footer-muted">Laboratorio local · solo localhost</span>
+      </div>
+      <nav class="footer-links" aria-label="Pie de página">
+        <a href="{{ url_for('play.play') }}">Jugar</a>
+        <a href="{{ url_for('duelo.lobby') }}">Duelo</a>
+        <a href="{{ url_for('learn.learn') }}">Aprender</a>
+        <a href="{{ url_for('premium.premium') }}">PRO</a>
+        {% if g.user %}<a href="{{ url_for('auth.profile') }}">Perfil</a>
+        {% else %}<a href="{{ url_for('auth.login') }}">Entrar</a>{% endif %}
+        {# Enlace externo: rel="noopener noreferrer" para que la otra web no
+           pueda controlar esta pestaña ni sepa desde qué página vienes #}
+        <a href="https://github.com/Huda-23/chesslab" rel="noopener noreferrer" target="_blank">Código en GitHub<span class="visually-hidden"> (se abre en otra pestaña)</span></a>
+      </nav>
     </div>
   </footer>
 

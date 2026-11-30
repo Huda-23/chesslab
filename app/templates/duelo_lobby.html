@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Duelo · ChessLab{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/duelo.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="duel-lobby container">
+  <header class="duel-head">
+    <p class="eyebrow">Duelo</p>
+    <h1>Juega contra otra persona</h1>
+    <p class="muted">Crea una partida y pásale el código a tu rival, o escribe el código que te hayan dado.
+      El color se sortea y el servidor hace de árbitro: comprueba cada jugada.</p>
+  </header>
+
+  <div class="duel-grid">
+    <div class="card duel-card">
+      <h2>Crear partida</h2>
+      <p class="muted">Te daremos un código de 6 caracteres para tu rival.</p>
+      <form method="post" action="{{ url_for('duelo.crear') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-primary" type="submit">Crear partida</button>
+      </form>
+    </div>
+
+    <div class="card duel-card">
+      <h2>Unirse con un código</h2>
+      <form class="auth-form" method="post" action="{{ url_for('duelo.unirse') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field">
+          <label class="field-label" for="codigo">Código</label>
+          {# pattern/maxlength ayudan al usuario; la validación real está en duelo.py #}
+          <input id="codigo" name="codigo" class="duel-code-input" required maxlength="6" minlength="6"
+                 pattern="[A-Za-z0-9]{6}" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 placeholder="ABC234">
+        </div>
+        <button class="btn btn-ghost" type="submit">Unirse</button>
+      </form>
+    </div>
+  </div>
+
+  {% if mias %}
+    <div class="card duel-card duel-mine">
+      <h2>Tus partidas abiertas</h2>
+      <ul class="duel-list">
+        {% for d in mias %}
+          <li>
+            <a href="{{ url_for('duelo.partida', codigo=d.code) }}">
+              <span class="duel-list-code">{{ d.code }}</span>
+              {% if d.status == 'esperando' %}
+                <span class="muted">Esperando rival</span>
+              {% else %}
+                <span>{{ d.white_name }} <span class="muted">contra</span> {{ d.black_name }}</span>
+                <span class="muted">{{ d.moves.split() | length }} jugadas</span>
+              {% endif %}
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

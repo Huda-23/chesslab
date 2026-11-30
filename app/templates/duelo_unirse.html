@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Unirse al duelo · ChessLab{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <div class="auth-card">
+    <div class="auth-icon" aria-hidden="true">♞&#xFE0E;</div>
+    <h1 class="auth-title">{{ anfitrion }} te reta</h1>
+    <p class="auth-sub">Partida <strong>{{ codigo }}</strong>. El color se ha sorteado al crearla.</p>
+    {# Unirse es un POST con token CSRF: abrir un enlace (GET) nunca te mete en una partida #}
+    <form class="auth-form" method="post" action="{{ url_for('duelo.unirse') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="codigo" value="{{ codigo }}">
+      <button class="btn btn-primary auth-submit" type="submit">Aceptar el reto</button>
+    </form>
+    <p class="auth-switch"><a href="{{ url_for('duelo.lobby') }}">Volver</a></p>
+  </div>
+</section>
+{% endblock %}

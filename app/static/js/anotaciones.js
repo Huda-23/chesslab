@@ -34,16 +34,19 @@ function crear(etiqueta, atributos) {
   return el;
 }
 
-// Centro de una casilla en el SVG. Juegas con blancas: a8 arriba a la izquierda.
-function centro(nombre) {
-  return { x: COLUMNAS.indexOf(nombre[0]) + 0.5, y: 8 - Number(nombre[1]) + 0.5 };
+// Centro de una casilla en el SVG. Con blancas abajo, a8 queda arriba a la izquierda;
+// con el tablero girado (board--negras, en los duelos), h1 queda arriba a la izquierda.
+function centro(nombre, girado) {
+  const col = COLUMNAS.indexOf(nombre[0]);
+  const fila = Number(nombre[1]);
+  return girado ? { x: 7 - col + 0.5, y: fila - 1 + 0.5 } : { x: col + 0.5, y: 8 - fila + 0.5 };
 }
 
 // Recorrido de la flecha. Si el salto es de caballo (1 x 2), la flecha va en "L":
 // primero el tramo largo y luego el corto, igual que en chess.com.
-function recorrido(desde, hasta) {
-  const a = centro(desde);
-  const b = centro(hasta);
+function recorrido(desde, hasta, girado) {
+  const a = centro(desde, girado);
+  const b = centro(hasta, girado);
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   if (Math.abs(dx * dy) === 2) {
@@ -55,8 +58,8 @@ function recorrido(desde, hasta) {
 
 const texto = (p) => p.x.toFixed(3) + "," + p.y.toFixed(3);
 
-function dibujarFlecha(desde, hasta, color, previa = false) {
-  const puntos = recorrido(desde, hasta);
+function dibujarFlecha(desde, hasta, color, previa, girado) {
+  const puntos = recorrido(desde, hasta, girado);
   const ultimo = puntos[puntos.length - 1];
   const penultimo = puntos[puntos.length - 2];
 
@@ -96,6 +99,7 @@ function dibujarFlecha(desde, hasta, color, previa = false) {
  * Devuelve { borrar } para que quien lo use pueda limpiarlas (p. ej. tras una jugada).
  */
 export function activarAnotaciones(tablero) {
+  const girado = tablero.classList.contains("board--negras");
   const marcas = new Map();     // "e4" -> "rojo"
   const flechas = new Map();    // "g1f3" -> "naranja"
   let trazo = null;             // clic derecho en curso: { id, desde, hasta, color }
@@ -114,7 +118,7 @@ export function activarAnotaciones(tablero) {
       tablero.querySelector('[data-sq="' + nombre + '"]').classList.add("sq--mark", "sq--mark-" + color);
     }
     capaFlechas.replaceChildren(
-      ...[...flechas].map(([clave, color]) => dibujarFlecha(clave.slice(0, 2), clave.slice(2), color))
+      ...[...flechas].map(([clave, color]) => dibujarFlecha(clave.slice(0, 2), clave.slice(2), color, false, girado))
     );
   }
 
@@ -139,7 +143,7 @@ export function activarAnotaciones(tablero) {
     const col = Math.floor(((evento.clientX - caja.left) / caja.width) * 8);
     const fila = Math.floor(((evento.clientY - caja.top) / caja.height) * 8);
     if (col < 0 || col > 7 || fila < 0 || fila > 7) return null;   // fuera del tablero
-    return COLUMNAS[col] + (8 - fila);
+    return girado ? COLUMNAS[7 - col] + (fila + 1) : COLUMNAS[col] + (8 - fila);
   }
 
   function cancelar() {
@@ -171,7 +175,7 @@ export function activarAnotaciones(tablero) {
     // Vista previa de la flecha mientras arrastras
     capaPrevia.replaceChildren();
     if (hasta && hasta !== trazo.desde) {
-      capaPrevia.appendChild(dibujarFlecha(trazo.desde, hasta, trazo.color || "naranja", true));
+      capaPrevia.appendChild(dibujarFlecha(trazo.desde, hasta, trazo.color || "naranja", true, girado));
     }
   });
 

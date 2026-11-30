@@ -8,20 +8,23 @@
     jaque       -> casilla de un rey en jaque (brillo rojo), o None
     decorativo  -> True: los lectores de pantalla lo ignoran (aria-hidden).
                    False: es un tablero de juego y se anuncia como tal.
+    negras      -> True: tablero visto desde las negras (las filas ya vienen
+                   giradas); las coordenadas van en la columna h y la fila 8.
 
   Todo lo que se pinta aquí viene de nuestro propio código, y aun así Jinja
   lo escapa: si algún día llegara un dato raro, saldría como texto.
   En la portada es decoración; en /play y /learn se puede jugar.
 #}
-{% macro dibujar_tablero(tablero, resaltadas=(), puntos=(), decorativo=True, jaque=None) -%}
-<div class="board" {% if decorativo %}aria-hidden="true"{% else %}role="group" aria-label="Tablero de ajedrez"{% endif %}>
+{% macro dibujar_tablero(tablero, resaltadas=(), puntos=(), decorativo=True, jaque=None, negras=False) -%}
+{%- set col_numeros = 'h' if negras else 'a' %}{% set fila_letras = '8' if negras else '1' -%}
+<div class="board{% if negras %} board--negras{% endif %}" {% if decorativo %}aria-hidden="true"{% else %}role="group" aria-label="Tablero de ajedrez"{% endif %}>
   {%- for fila in tablero %}{% for casilla in fila %}
   <div class="sq {{ 'sq--light' if casilla.clara else 'sq--dark' }}
     {%- if casilla.nombre in resaltadas %} sq--origin{% endif %}
     {%- if casilla.nombre in puntos %} sq--dot{% endif %}
     {%- if casilla.nombre == jaque %} sq--check{% endif %}" data-sq="{{ casilla.nombre }}">
-    {%- if casilla.nombre[0] == 'a' %}<span class="coord coord--rank">{{ casilla.nombre[1] }}</span>{% endif %}
-    {%- if casilla.nombre[1] == '1' %}<span class="coord coord--file">{{ casilla.nombre[0] }}</span>{% endif %}
+    {%- if casilla.nombre[0] == col_numeros %}<span class="coord coord--rank">{{ casilla.nombre[1] }}</span>{% endif %}
+    {%- if casilla.nombre[1] == fila_letras %}<span class="coord coord--file">{{ casilla.nombre[0] }}</span>{% endif %}
     {%- if casilla.pieza %}<span class="piece piece--{{ casilla.color }}">{{ casilla.pieza }}</span>{% endif -%}
   </div>
   {%- endfor %}{% endfor %}

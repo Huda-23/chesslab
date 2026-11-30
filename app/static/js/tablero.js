@@ -5,13 +5,15 @@
    le da vida con chess.js:
      - pinta cualquier posición (FEN) y anima las jugadas,
      - deja mover las piezas del bando al que le toca: arrastrando
-       (pulsar, mantener y soltar) o con dos clics, como en /play.
+       (pulsar, mantener y soltar) o con dos clics, como en /play,
+     - permite dibujar flechas y marcar casillas con el clic derecho.
 
    La legalidad de cada jugada la decide SIEMPRE chess.js.
    Todo se crea con createElement/textContent: nunca innerHTML.
    ========================================================================== */
 
 import { Chess } from "../vendor/chessjs/chess.js";
+import { activarAnotaciones } from "./anotaciones.js";
 
 const SIMBOLOS = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
 const reducirMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -36,6 +38,8 @@ export class TableroInteractivo {
     this.destinos = new Map();
     this.arrastre = null;
     this.escucharPuntero();
+    // Flechas y casillas de colores con el clic derecho (anotaciones.js)
+    this.anotaciones = activarAnotaciones(el);
     if (fen) this.cargar(fen);
   }
 
@@ -47,6 +51,7 @@ export class TableroInteractivo {
 
   cargar(fen) {
     this.juego.load(fen, { skipValidation: this.libre });
+    this.anotaciones.borrar();   // nueva posición: fuera flechas
     this.deseleccionar();
     this.quitar("sq--last", "sq--check", "sq--origin");
     this.pintar(true);
@@ -115,6 +120,7 @@ export class TableroInteractivo {
 
   // Muestra una jugada que chess.js YA ha aplicado
   async mostrar(jugada, arrastrada = false) {
+    this.anotaciones.borrar();   // como en /play: cada jugada limpia las flechas
     this.quitar("sq--last");
     this.casilla(jugada.from).classList.add("sq--last");
     this.casilla(jugada.to).classList.add("sq--last");
@@ -169,9 +175,15 @@ export class TableroInteractivo {
   /* ---------- Interacción ---------- */
 
   activar(si = true) {
+    // Si no cambia nada, no se toca: así una llamada repetida (p. ej. la
+    // consulta de cada segundo del duelo) no borra la pieza que estás arrastrando
+    if (si === this.activo) return;
     this.activo = si;
     this.el.classList.toggle("is-turn", si);
-    if (!si) this.deseleccionar();
+    if (!si) {
+      this.soltarPieza();       // si tenías una pieza en la mano, vuelve a su casilla
+      this.deseleccionar();
+    }
   }
 
   puedeMover() {

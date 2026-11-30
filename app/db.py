@@ -16,6 +16,21 @@ CREATE TABLE IF NOT EXISTS games (
     pgn TEXT NOT NULL,
     played_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+-- Duelos entre dos personas (duelo.py). Las jugadas se guardan en UCI
+-- separadas por espacios; el servidor reconstruye la partida con python-chess.
+CREATE TABLE IF NOT EXISTS duels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT UNIQUE NOT NULL,
+    white_id INTEGER NOT NULL REFERENCES users(id),
+    black_id INTEGER REFERENCES users(id),
+    creator_white INTEGER NOT NULL DEFAULT 1,
+    moves TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'esperando',
+    result TEXT,
+    reason TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER REFERENCES users(id),

@@ -378,7 +378,11 @@ main form:not([class]) button:not([class]) {
   background: rgba(18, 20, 23, .6);
   border-top: 1px solid var(--border);
 }
-.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem 2rem; }
+.footer-brand { display: flex; flex-direction: column; gap: .2rem; }
+.footer-links { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+.footer-links a { color: var(--text-muted); text-decoration: none; }
+.footer-links a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .footer-muted { opacity: .75; }
 
 /* ---------- 9. Accesibilidad: menos movimiento si el usuario lo pide ---------- */

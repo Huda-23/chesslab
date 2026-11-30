@@ -3,7 +3,7 @@ import os
 
 from flask import Flask
 
-from . import auth, db, learn, motor, play, premium, routes, seguridad
+from . import auth, db, duelo, learn, motor, play, premium, routes, seguridad
 
 
 def create_app():
@@ -31,6 +31,7 @@ def create_app():
     app.register_blueprint(routes.bp)
     app.register_blueprint(auth.bp)
     app.register_blueprint(play.bp)
+    app.register_blueprint(duelo.bp)
     app.register_blueprint(learn.bp)
     app.register_blueprint(premium.bp)
 

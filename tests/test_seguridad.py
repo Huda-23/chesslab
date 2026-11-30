@@ -4,7 +4,7 @@ import re
 from conftest import crear_y_entrar
 
 PAGINAS_PUBLICAS = ["/", "/login", "/registro", "/learn", "/premium"]
-PAGINAS_PRIVADAS = ["/play", "/perfil"]
+PAGINAS_PRIVADAS = ["/play", "/perfil", "/duelo"]
 
 
 def test_cabeceras_de_seguridad_en_todas_las_paginas(app, cliente):
@@ -71,3 +71,12 @@ def test_sin_secreto_la_app_no_arranca(tmp_path, monkeypatch):
     monkeypatch.setenv("SESSION_SECRET", "cambia-esto")
     with pytest.raises(RuntimeError):
         create_app()
+
+
+def test_enlaces_externos_no_controlan_nuestra_pestana(app):
+    """Todo enlace que abre otra pestaña lleva rel="noopener noreferrer" (tabnabbing)."""
+    c = crear_y_entrar(app, "ana")
+    for url in PAGINAS_PUBLICAS + PAGINAS_PRIVADAS:
+        html = c.get(url).get_data(as_text=True)
+        for enlace in re.findall(r"<a\s[^>]*target=\"_blank\"[^>]*>", html):
+            assert "noopener" in enlace and "noreferrer" in enlace, f"{url}: {enlace}"

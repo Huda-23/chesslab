@@ -122,7 +122,13 @@ REGISTRO_IP = Limitador(5, 3600, "registro-ip")
 # Jugadas del bot: 30 por minuto y por usuario (una partida normal pide 1 cada pocos segundos).
 BOT_USUARIO = Limitador(30, 60, "bot")
 
-TODOS = (LOGIN_IP, LOGIN_USUARIO, REGISTRO_IP, BOT_USUARIO)
+# Duelos: probar códigos de invitación (fallos), consultar el estado y jugar.
+# El navegador consulta el estado 1 vez por segundo: 240/min deja margen para varias pestañas.
+DUELO_UNIRSE = Limitador(10, 600, "duelo-unirse")
+DUELO_ESTADO = Limitador(240, 60, "duelo-estado")
+DUELO_JUGADA = Limitador(60, 60, "duelo-jugada")
+
+TODOS = (LOGIN_IP, LOGIN_USUARIO, REGISTRO_IP, BOT_USUARIO, DUELO_UNIRSE, DUELO_ESTADO, DUELO_JUGADA)
 
 
 def respuesta_429(espera):

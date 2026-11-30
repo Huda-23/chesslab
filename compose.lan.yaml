@@ -1,0 +1,18 @@
+# ---------------------------------------------------------------------------
+# SOLO para jugar duelos con alguien de la red de clase.
+# Por defecto (compose.yaml) ChessLab escucha únicamente en 127.0.0.1: nadie
+# más puede entrar. Este archivo lo cambia para escuchar en la IP de tu
+# ordenador en la red local. Úsalo solo mientras juegas:
+#
+#   docker compose -f compose.yaml -f compose.lan.yaml up -d     (abrir)
+#   docker compose up -d                                         (volver a solo localhost)
+#
+# La IP se pone en .env (LAN_IP=...). Si falta, Docker se niega a arrancar.
+# OJO: Docker se salta ufw. Para limitar QUIÉN entra hay que filtrar en la
+# cadena DOCKER-USER de iptables (ver README, "Jugar en red local").
+# ---------------------------------------------------------------------------
+services:
+  web:
+    ports: !override
+      - "127.0.0.1:8000:8000"
+      - "${LAN_IP:?Falta LAN_IP en .env (la IP de tu ordenador en la red de clase)}:8000:8000"

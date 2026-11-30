@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "_tablero.html" import dibujar_tablero %}
+
+{% block title %}Duelo {{ duelo.code }} · ChessLab{% endblock %}
+
+{% block head %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/board.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/play.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/duelo.css') }}">
+{% endblock %}
+
+{% block content %}
+{# data-*: lo que necesita duelo.js. El estado de la partida NO va aquí: lo pide
+   al servidor (que es quien manda) en cuanto carga y luego cada segundo. #}
+<section class="play"
+         data-duelo
+         data-csrf="{{ csrf_token() }}"
+         data-color="{{ color }}"
+         data-url-estado="{{ url_for('duelo.estado', codigo=duelo.code) }}"
+         data-url-jugada="{{ url_for('duelo.jugada', codigo=duelo.code) }}"
+         data-url-rendirse="{{ url_for('duelo.rendirse', codigo=duelo.code) }}">
+
+  <div class="play-main">
+    <div class="player player--bot">
+      <span class="player-avatar" aria-hidden="true">♟&#xFE0E;</span>
+      <span class="player-name" data-rival>Esperando rival…</span>
+      <span class="player-color">{{ 'Negras' if color == 'w' else 'Blancas' }}</span>
+    </div>
+
+    <div class="play-board">
+      <div class="board-frame">
+        {{ dibujar_tablero(tablero, decorativo=False, negras=(color == 'b')) }}
+      </div>
+
+      {# Mientras no hay rival: el código para compartir #}
+      <div class="result-panel" data-espera {% if duelo.status != 'esperando' %}hidden{% endif %}>
+        <div class="result-card">
+          <p class="result-icon" aria-hidden="true">⏳&#xFE0E;</p>
+          <h2 class="result-title">Esperando a tu rival</h2>
+          <p class="result-reason">Pásale este código (o el enlace) para que se una:</p>
+          <p class="duel-code" data-codigo>{{ duelo.code }}</p>
+          {# El enlace completo lo monta duelo.js con la dirección con la que TÚ has
+             entrado (si es localhost, avisa de que tu rival necesita tu IP) #}
+          <label class="visually-hidden" for="enlace">Enlace de la partida</label>
+          <input class="duel-link" id="enlace" data-enlace readonly
+                 value="{{ url_for('duelo.partida', codigo=duelo.code) }}">
+          <p class="duel-hint" data-aviso-localhost hidden>
+            Has entrado por <strong>localhost</strong>: tu rival no puede usar esa dirección.
+            Dale el código, o el enlace cambiando <em>localhost</em> por la IP de tu ordenador.
+          </p>
+          <div class="result-actions">
+            <button class="btn btn-primary" type="button" data-copiar>Copiar enlace</button>
+            <form method="post" action="{{ url_for('duelo.cancelar', codigo=duelo.code) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-ghost" type="submit">Cancelar</button>
+            </form>
+          </div>
+          <p class="result-saved" data-copiado aria-live="polite"></p>
+        </div>
+      </div>
+
+      {# Al terminar #}
+      <div class="result-panel" data-resultado hidden>
+        <div class="result-card">
+          <p class="result-icon" data-resultado-icono aria-hidden="true"></p>
+          <h2 class="result-title" data-resultado-titulo></h2>
+          <p class="result-reason" data-resultado-motivo></p>
+          <p class="result-saved">Guardada en el historial de los dos jugadores.</p>
+          <div class="result-actions">
+            <a class="btn btn-primary" href="{{ url_for('duelo.lobby') }}">Otro duelo</a>
+            <button class="btn btn-ghost" type="button" data-accion="ver">Ver el tablero</button>
+            <a class="btn btn-ghost" href="{{ url_for('auth.profile') }}">Ver mi historial</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="player player--me">
+      <span class="avatar{% if g.user.is_premium %} avatar--pro{% endif %}" aria-hidden="true">{{ g.user.username[0] | upper }}</span>
+      <span class="player-name">{{ g.user.username }}</span>
+      {% if g.user.is_premium %}<span class="badge-pro">PRO</span>{% endif %}
+      <span class="player-color">{{ 'Blancas' if color == 'w' else 'Negras' }}</span>
+    </div>
+  </div>
+
+  <aside class="play-side card">
+    <p class="status" data-estado aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span data-estado-texto>Cargando la partida…</span>
+    </p>
+
+    <div class="side-block">
+      <h2 class="side-heading">Partida {{ duelo.code }}</h2>
+      <p class="side-note">Juegas con {{ 'blancas' if color == 'w' else 'negras' }}. Cada jugada la comprueba el servidor.</p>
+    </div>
+
+    <div class="side-block side-block--moves">
+      <h2 class="side-heading">Jugadas</h2>
+      <ol class="moves" data-jugadas aria-label="Lista de jugadas"></ol>
+      <p class="moves-empty" data-jugadas-vacio>Aún no hay jugadas.</p>
+
+      {# Revisar jugadas: los mismos botones y estilos que en /play (play.css) #}
+      <div class="move-nav" role="group" aria-label="Revisar jugadas">
+        <button class="move-nav-btn" type="button" data-ir="inicio" aria-label="Ir a la posición inicial" title="Inicio (↑)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h2.5v14H5zM19 5v14L9 12z"/></svg>
+        </button>
+        <button class="move-nav-btn" type="button" data-ir="anterior" aria-label="Jugada anterior" title="Anterior (←)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5v14L7 12z"/></svg>
+        </button>
+        <button class="move-nav-btn" type="button" data-ir="siguiente" aria-label="Jugada siguiente" title="Siguiente (→)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5v14L17 12z"/></svg>
+        </button>
+        <button class="move-nav-btn" type="button" data-ir="final" aria-label="Ir a la posición actual" title="Posición actual (↓)" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 5H19v14h-2.5zM5 5v14l10-7z"/></svg>
+        </button>
+      </div>
+      <p class="review-note" data-revision hidden>
+        <span data-revision-texto></span>
+        <button class="link-btn" type="button" data-volver>Volver a la partida</button>
+      </p>
+      <p class="visually-hidden" aria-live="polite" data-anuncio></p>
+    </div>
+
+    <div class="side-actions side-actions--one">
+      <button class="btn btn-ghost" type="button" data-accion="rendirse" disabled>Rendirse</button>
+    </div>
+
+    <p class="side-note side-tip">
+      <strong>Clic derecho</strong> para marcar casillas y dibujar flechas (solo las ves tú).
+      Con <kbd>←</kbd> <kbd>→</kbd> repasas las jugadas.
+    </p>
+  </aside>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{{ url_for('static', filename='js/duelo.js') }}"></script>
+{% endblock %}

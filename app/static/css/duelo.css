@@ -1,0 +1,43 @@
+/* ==========================================================================
+   ChessLab · duelos (/duelo). El tablero y el panel reutilizan play.css.
+   ========================================================================== */
+
+/* ---------- Lobby ---------- */
+.duel-lobby { padding-block: 2.5rem 3.5rem; }
+.duel-head { max-width: 640px; margin-bottom: 1.75rem; }
+.duel-head h1 { margin: .25rem 0 .6rem; }
+.duel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+.duel-card { padding: 1.5rem; }
+.duel-card h2 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.duel-card .muted { margin: 0 0 1.1rem; }
+.duel-code-input {
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: 1.2rem; letter-spacing: .3em; text-transform: uppercase;
+}
+.duel-mine { margin-top: 1.25rem; }
+.duel-list { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .4rem; }
+.duel-list a {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem;
+  padding: .65rem .85rem; border-radius: var(--radius-sm);
+  color: var(--text); text-decoration: none;
+  background: var(--bg-elev); border: 1px solid var(--border);
+}
+.duel-list a:hover { border-color: var(--border-strong); }
+.duel-list-code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: .12em; color: var(--accent); }
+
+/* ---------- Partida: panel "esperando rival" ---------- */
+.duel-code {
+  margin: .4rem 0 .9rem;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 800; letter-spacing: .25em;
+  color: var(--accent);
+  user-select: all;                 /* un clic selecciona el código entero */
+}
+.duel-link {
+  width: 100%; margin-bottom: .9rem;
+  font-size: .82rem; text-align: center; color: var(--text-muted);
+}
+.duel-hint { margin: 0 0 .9rem; font-size: .8rem; color: var(--text-muted); line-height: 1.45; }
+.duel-hint[hidden] { display: none; }
+.result-actions form { display: grid; }
+.side-actions--one { grid-template-columns: 1fr; }
